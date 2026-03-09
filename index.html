@@ -1,0 +1,574 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { MapPin, GraduationCap } from 'lucide-react';
+
+// === 数据中心 ===
+const PROFILE = {
+  name: "柳子翰",
+  enName: "LIU ZIHAN",
+  tags: ["长期主义", "极简主义", "女权主义"],
+  stats: [
+    { label: "AGE / ARCANA", value: "07 · INTJ" },
+    { label: "LOCATION", value: "青海 / 重庆", icon: <MapPin size={14} /> },
+    { label: "ACADEMY", value: "四川外国语大学", icon: <GraduationCap size={14} /> },
+    { label: "LANGUAGE", value: "西班牙语 (Spanish)" }
+  ],
+  interests: [
+    { category: "人文与认知", items: "心理学 / 经济学 / 情感咨询 / 思考" },
+    { category: "生活方式", items: "美食 / 健身 / 深度阅读" },
+    { category: "数字竞技", items: "永劫无间 / 王者荣耀" }
+  ],
+  strengths: [
+    { title: "FL Studio 音乐制作", desc: "熟练掌握该宿主软件的使用与数字音乐基础逻辑。" },
+    { title: "元学习能力", desc: "掌握“学习如何学习”的底层逻辑，能够快速适应新领域。" },
+    { title: "快速阅读与总结", desc: "能在短时间内从海量信息中提取核心价值和框架。" }
+  ],
+  offers: [
+    { title: "效率与技能", desc: "我会使用的软件的入门上手教程；书籍与高价值课程分享。" },
+    { title: "认知与习惯", desc: "元学习能力培养；习惯养成系统与陪伴跑跑。" },
+    { title: "身体与生活", desc: "定制化健身计划；科学的饮食计划排布。" },
+    { title: "心理与情感", desc: "基于心理学基础的理性情感咨询。" }
+  ],
+  vision: "当你见过真相 就再也无法视而不见"
+};
+
+// === 1. 高阶极繁线条·远古阵列图腾 ===
+const SigilIgnis = ({ size = 24, strokeWidth = 1, className = "" }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth={strokeWidth} className={className}>
+    <polygon points="50,10 85,75 15,75" strokeWidth={strokeWidth * 1.5} />
+    <polygon points="50,90 15,25 85,25" strokeWidth={strokeWidth * 1.5} />
+    <circle cx="50" cy="50" r="45" strokeWidth={strokeWidth * 0.5} strokeDasharray="4 6" />
+    <circle cx="50" cy="50" r="28" strokeWidth={strokeWidth} />
+    <circle cx="50" cy="50" r="4" fill="currentColor" stroke="none" />
+    <path d="M 50 22 L 50 78 M 22 50 L 78 50" strokeWidth={strokeWidth * 0.5} />
+  </svg>
+);
+
+const SigilAqua = ({ size = 24, strokeWidth = 1, className = "" }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth={strokeWidth} className={className}>
+    <circle cx="50" cy="50" r="48" strokeWidth={strokeWidth * 0.5} />
+    <circle cx="50" cy="50" r="42" strokeWidth={strokeWidth * 0.5} strokeDasharray="2 8" />
+    <path d="M 50 10 Q 90 50 50 90 Q 10 50 50 10 Z" strokeWidth={strokeWidth * 1.5} />
+    <circle cx="50" cy="35" r="12" strokeWidth={strokeWidth} />
+    <circle cx="50" cy="65" r="12" strokeWidth={strokeWidth} />
+    <path d="M 38 50 L 62 50 M 50 38 L 50 62" strokeWidth={strokeWidth * 0.5} />
+    <circle cx="50" cy="50" r="5" fill="currentColor" stroke="none" />
+  </svg>
+);
+
+const SigilFulgur = ({ size = 24, strokeWidth = 1, className = "" }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinejoin="round" className={className}>
+    <circle cx="50" cy="50" r="45" strokeWidth={strokeWidth * 0.5} />
+    <polygon points="50,5 65,40 95,50 65,60 50,95 35,60 5,50 35,40" strokeWidth={strokeWidth * 1.5} />
+    <rect x="30" y="30" width="40" height="40" transform="rotate(45 50 50)" strokeWidth={strokeWidth} />
+    <circle cx="50" cy="50" r="12" strokeDasharray="2 4" strokeWidth={strokeWidth} />
+    <circle cx="50" cy="50" r="4" fill="currentColor" stroke="none" />
+  </svg>
+);
+
+const SigilVentus = ({ size = 24, strokeWidth = 1, className = "" }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth={strokeWidth} className={className}>
+    <circle cx="50" cy="50" r="46" strokeWidth={strokeWidth * 0.5} strokeDasharray="1 5" />
+    <path d="M 50 10 C 85 10 90 40 50 50 C 10 60 15 90 50 90 C 85 90 90 60 50 50 C 10 40 15 10 50 10 Z" strokeWidth={strokeWidth * 1.5} />
+    <circle cx="50" cy="25" r="5" strokeWidth={strokeWidth} />
+    <circle cx="50" cy="75" r="5" strokeWidth={strokeWidth} />
+    <circle cx="50" cy="50" r="15" strokeWidth={strokeWidth * 0.5} />
+    <circle cx="50" cy="50" r="4" fill="currentColor" stroke="none" />
+  </svg>
+);
+
+const SigilEye = ({ size = 24, strokeWidth = 1, className = "" }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth={strokeWidth} className={className}>
+    <path d="M 5 50 Q 50 5 95 50 Q 50 95 5 50 Z" strokeWidth={strokeWidth * 1.5} />
+    <circle cx="50" cy="50" r="24" strokeWidth={strokeWidth} />
+    <circle cx="50" cy="50" r="16" strokeWidth={strokeWidth * 0.5} strokeDasharray="3 3" />
+    <path d="M 50 10 L 50 26 M 50 74 L 50 90 M 10 50 L 26 50 M 74 50 L 90 50" strokeWidth={strokeWidth} />
+    <path d="M 22 22 L 34 34 M 78 78 L 66 66 M 22 78 L 34 66 M 78 22 L 66 34" strokeWidth={strokeWidth * 0.5} />
+    <circle cx="50" cy="50" r="8" fill="currentColor" stroke="none" />
+  </svg>
+);
+
+// === 2. 神圣宇宙环境系统 (已开启 GPU 硬件加速) ===
+const CosmicStars = () => {
+  const [stars, setStars] = useState([]);
+  useEffect(() => {
+    const s = Array.from({ length: 90 }).map((_, i) => ({
+      id: i, left: Math.random() * 100, top: Math.random() * 100, size: Math.random() * 2 + 0.5, delay: Math.random() * 5, duration: Math.random() * 3 + 2
+    }));
+    setStars(s);
+  }, []);
+
+  return (
+    <div className="absolute top-0 left-0 w-full h-[120vh] pointer-events-none z-0 overflow-hidden mix-blend-screen opacity-70 hw-accel">
+      {stars.map(p => (
+        <div key={p.id} className="absolute rounded-full bg-zinc-100 animate-deep-flicker shadow-[0_0_6px_rgba(255,255,255,0.7)] hw-accel"
+          style={{ left: `${p.left}%`, top: `${p.top}%`, width: `${p.size}px`, height: `${p.size}px`, animationDuration: `${p.duration}s`, animationDelay: `${p.delay}s` }} 
+        />
+      ))}
+    </div>
+  );
+};
+
+const FixedGlobalEye = () => (
+  <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-0 flex items-center justify-center text-zinc-500 opacity-[0.12] mix-blend-screen hw-accel">
+    <svg viewBox="0 0 100 100" className="w-[85vw] h-[85vw] min-w-[700px] max-w-[1200px] fill-none stroke-current drop-shadow-[0_0_20px_rgba(255,255,255,0.1)]">
+      <path d="M 5 50 Q 50 5 95 50 Q 50 95 5 50 Z" strokeWidth="0.8" />
+      <path d="M 15 50 Q 50 18 85 50 Q 50 82 15 50 Z" strokeWidth="0.3" strokeDasharray="5 5" />
+      <circle cx="50" cy="50" r="16" strokeWidth="1" />
+      <circle cx="50" cy="50" r="12" strokeWidth="0.3" strokeDasharray="2 4" />
+      <circle cx="50" cy="50" r="6" fill="currentColor" />
+      <path d="M 50 0 L 50 15 M 50 85 L 50 100 M 0 50 L 15 50 M 85 50 L 100 50" strokeWidth="0.5" />
+      <path d="M 15 15 L 25 25 M 85 85 L 75 75 M 15 85 L 25 75 M 85 15 L 75 25" strokeWidth="0.3" />
+    </svg>
+  </div>
+);
+
+// 底部神圣召唤法阵
+const EtherealMagicArray = () => (
+  <div className="absolute bottom-0 left-0 w-full h-0 pointer-events-none z-0 flex items-center justify-center mix-blend-screen hw-accel">
+    <div style={{ transform: 'translateY(15%) perspective(1500px) rotateX(70deg)' }} className="relative flex items-center justify-center hw-accel">
+      <div className="absolute text-zinc-300 opacity-[0.35] animate-spin-slow w-[150vw] h-[150vw] min-w-[1200px] hw-accel drop-shadow-[0_0_20px_rgba(255,255,255,0.4)]">
+        <svg viewBox="0 0 100 100" className="w-full h-full fill-none stroke-current">
+          <circle cx="50" cy="50" r="49" strokeWidth="0.2"/><circle cx="50" cy="50" r="47" strokeWidth="0.5" strokeDasharray="1 3"/>
+          <polygon points="50,9 85,71 15,71" strokeWidth="0.1"/><polygon points="50,91 15,29 85,29" strokeWidth="0.1"/>
+          <rect x="21" y="21" width="58" height="58" strokeWidth="0.1" transform="rotate(45 50 50)"/>
+        </svg>
+      </div>
+      <div className="absolute text-zinc-500 opacity-[0.4] animate-spin-reverse w-[100vw] h-[100vw] min-w-[800px] hw-accel">
+        <svg viewBox="0 0 100 100" className="w-full h-full fill-none stroke-current">
+          <circle cx="50" cy="50" r="45" strokeWidth="0.3"/><circle cx="50" cy="50" r="40" strokeWidth="0.8" strokeDasharray="3 6"/>
+          <rect x="25" y="25" width="50" height="50" strokeWidth="0.2" transform="rotate(15 50 50)"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+);
+
+// 从最底部深渊升起的冷光微尘
+const EtherealEmbers = () => {
+  const [embers, setEmbers] = useState([]);
+  useEffect(() => {
+    const e = Array.from({ length: 30 }).map((_, i) => ({
+      id: i, left: Math.random() * 100, delay: Math.random() * 10, duration: Math.random() * 4 + 4, size: Math.random() * 3 + 1
+    }));
+    setEmbers(e);
+  }, []);
+
+  return (
+    <div className="absolute bottom-0 left-0 w-full h-[100vh] pointer-events-none z-0 overflow-hidden mix-blend-screen hw-accel">
+      {embers.map(p => (
+        <div key={p.id} className="absolute rounded-full bg-zinc-200 animate-ember-rise shadow-[0_0_6px_rgba(255,255,255,0.7)] hw-accel"
+          style={{ left: `${p.left}%`, bottom: '-50px', width: `${p.size}px`, height: `${p.size}px`, animationDuration: `${p.duration}s`, animationDelay: `${p.delay}s` }} 
+        />
+      ))}
+    </div>
+  );
+};
+
+const MagicCircleOrbit = ({ className = "" }) => (
+  <div className={`absolute pointer-events-none flex items-center justify-center text-zinc-500 opacity-[0.15] mix-blend-screen animate-spin-slow hw-accel ${className}`}>
+    <svg viewBox="0 0 100 100" className="w-full h-full fill-none stroke-current">
+      <circle cx="50" cy="50" r="48" strokeWidth="0.5"/>
+      <circle cx="50" cy="50" r="42" strokeWidth="1" strokeDasharray="3 6"/>
+      <rect x="25" y="25" width="50" height="50" strokeWidth="0.3" transform="rotate(45 50 50)"/>
+    </svg>
+  </div>
+);
+
+// === 3. ★ 核心交互：纯正 React 状态驱动 3D 翻转卡片 ★ ===
+const HoverFlipCard = ({ frontContent, backContent, rune = "ᛟ", className = "" }) => {
+  const [isFlipped, setIsFlipped] = useState(false);
+
+  return (
+    <div 
+      className={`perspective-[2500px] w-full h-full relative group cursor-pointer hw-accel ${className}`}
+      onClick={() => setIsFlipped(!isFlipped)}
+      style={{ zIndex: isFlipped ? 50 : 1 }}
+    >
+      <div className="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-500 text-[10px] text-zinc-500 font-mono tracking-[0.3em] pointer-events-none whitespace-nowrap z-50 drop-shadow-md">
+        {isFlipped ? 'CLICK TO CLOSE' : 'CLICK TO REVEAL'}
+      </div>
+
+      <div
+        className="w-full h-full relative preserve-3d transition-transform duration-[800ms] ease-[cubic-bezier(0.23,1,0.32,1)]"
+        style={{ transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
+      >
+        {/* 正面：全息图腾与魔法阵 (黑曜石毛玻璃) */}
+        <div className="absolute inset-0 backface-hidden flex flex-col items-center justify-center p-4 sm:p-8 overflow-hidden card-surface hw-accel">
+          <div className="absolute inset-0 flex items-center justify-center font-serif text-[15rem] font-bold text-white opacity-[0.03] pointer-events-none">
+            {rune}
+          </div>
+          <MagicCircleOrbit className="w-[150%] h-[150%]" />
+          <div className="relative z-10 w-full h-full flex flex-col items-center justify-center">
+            {frontContent}
+          </div>
+        </div>
+
+        {/* 背面：自我介绍信息面 (黑曜石毛玻璃) */}
+        <div className="absolute inset-0 backface-hidden flex flex-col justify-center p-4 sm:p-8 card-surface hw-accel" style={{ transform: 'rotateY(180deg)' }}>
+          <div className="relative z-10 w-full h-full flex flex-col justify-center">
+            {backContent}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// === 4. 法杖光标 & 白银符文爆裂 ===
+const StaffCursor = ({ className = "" }) => (
+  <svg viewBox="0 0 100 100" className={`w-full h-full fill-none stroke-current ${className}`} strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="50" cy="18" r="4" fill="currentColor" stroke="none" className="animate-pulse" />
+    <path d="M 40 18 Q 50 -2 60 18" strokeWidth="1" opacity="0.6" />
+    <path d="M 43 25 Q 50 32 57 25" strokeWidth="1.5" />
+    <path d="M 50 25 L 50 90" strokeWidth="2" />
+    <path d="M 47 40 L 53 40 M 48 55 L 52 55 M 46 70 L 54 70" strokeWidth="1" />
+    <polygon points="50,90 46,95 50,100 54,95" fill="currentColor" stroke="none" />
+  </svg>
+);
+
+const CustomCursor = () => {
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const [isPointer, setIsPointer] = useState(false);
+  const [runeBursts, setRuneBursts] = useState([]);
+  const runes = "ᛟᛉᛃᛇᚹᚻᛈᛏᛒᛖᛗ†‡✧∆∇";
+
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      setPos({ x: e.clientX, y: e.clientY });
+      const target = e.target;
+      setIsPointer(window.getComputedStyle(target).cursor === 'pointer' || target.tagName === 'BUTTON' || target.closest('.cursor-pointer'));
+    };
+
+    const handleClick = (e) => {
+      const burstId = Date.now();
+      const newRunes = Array.from({ length: 6 }).map((_, i) => {
+        const angle = Math.random() * Math.PI * 2;
+        const distance = 40 + Math.random() * 60; 
+        return {
+          id: `${burstId}-${i}`, char: runes[Math.floor(Math.random() * runes.length)],
+          x: e.clientX, y: e.clientY, tx: Math.cos(angle) * distance, ty: Math.sin(angle) * distance - 20, rot: (Math.random() - 0.5) * 180, 
+        };
+      });
+      setRuneBursts(prev => [...prev, ...newRunes]);
+      setTimeout(() => { setRuneBursts(prev => prev.filter(r => !r.id.startsWith(`${burstId}-`))); }, 800);
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mousedown', handleClick);
+    return () => { window.removeEventListener('mousemove', handleMouseMove); window.removeEventListener('mousedown', handleClick); };
+  }, []);
+
+  return (
+    <>
+      {runeBursts.map(r => (
+        <div key={r.id} className="fixed pointer-events-none z-[9998] font-serif font-bold text-2xl animate-rune-jump mix-blend-screen hw-accel"
+          style={{ left: r.x, top: r.y, '--tx': `${r.tx}px`, '--ty': `${r.ty}px`, '--rot': `${r.rot}deg` }} >{r.char}</div>
+      ))}
+      <div className="fixed top-0 left-0 pointer-events-none z-[9999] flex items-center justify-center mix-blend-screen text-zinc-200 custom-cursor hw-accel" 
+        style={{ transform: `translate3d(${pos.x - 20}px, ${pos.y - 20}px, 0) scale(${isPointer ? 1.3 : 1}) rotate(${isPointer ? '30deg' : '0deg'})`, opacity: pos.x === 0 && pos.y === 0 ? 0 : 1, transition: 'transform 0.2s ease-out, color 0.3s ease', width: 40, height: 40, color: isPointer ? '#ffffff' : '#a1a1aa' }}>
+        <StaffCursor />
+      </div>
+    </>
+  );
+};
+
+// 迅捷文字解码特效 (确保渲染安全)
+const ArcaneText = ({ children, className = "" }) => {
+  const text = typeof children === 'string' ? children : '';
+  const [displayText, setDisplayText] = useState(text);
+  const runes = "ᛟᛉᛃᛇᚹᚻᛈᛏᛒᛖᛗ†‡✧∆∇";
+  const intervalRef = useRef(null);
+
+  const scramble = () => {
+    if (!text) return;
+    let iterations = 0;
+    clearInterval(intervalRef.current);
+    intervalRef.current = setInterval(() => {
+      setDisplayText(text.split('').map((char, index) => {
+        if (index < iterations || char === ' ') return char;
+        return runes[Math.floor(Math.random() * runes.length)];
+      }).join(''));
+      
+      if (iterations >= text.length) {
+        clearInterval(intervalRef.current);
+        setDisplayText(text);
+      }
+      iterations += 0.6;
+    }, 20); 
+  };
+
+  return (
+    <span onMouseEnter={scramble} onMouseLeave={scramble} className={`inline-block transition-all duration-300 ease-out hover:text-white text-zinc-100 font-serif cursor-default ${className}`}>
+      {displayText || children}
+    </span>
+  );
+};
+
+// === 5. 布局: 无界全息阵列 ===
+const BentoLayout = () => (
+  <div className="max-w-6xl mx-auto px-6 pt-32 pb-56 relative z-10 hw-accel">
+    <div className="grid grid-cols-1 md:grid-cols-4 gap-16 auto-rows-[minmax(240px,auto)]">
+      
+      <HoverFlipCard 
+        className="md:col-span-2 md:row-span-2 min-h-[400px]"
+        rune="ᛟ"
+        frontContent={
+          <div className="flex flex-col items-center">
+            <SigilIgnis size={220} strokeWidth={1} className="text-zinc-300 opacity-80 mb-6 drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]" />
+            <h2 className="text-xl font-serif text-zinc-400 tracking-[0.5em] uppercase drop-shadow-md">The Initiation</h2>
+          </div>
+        }
+        backContent={
+          <div className="flex flex-col h-full justify-between">
+            <div>
+              <h1 className="text-6xl md:text-8xl font-serif uppercase mb-6 text-zinc-100 drop-shadow-md"><ArcaneText>{PROFILE.name}</ArcaneText></h1>
+              <p className="text-xl text-zinc-300 font-light tracking-[0.2em] italic drop-shadow-md"><ArcaneText>{PROFILE.tags.join(' / ')}</ArcaneText></p>
+            </div>
+            <p className="text-xs text-zinc-500 font-mono tracking-[0.3em] uppercase opacity-90 mt-8 drop-shadow-sm">SYSTEMATIC THINKER / RUNE SCHOLAR</p>
+          </div>
+        }
+      />
+      
+      {PROFILE.stats.slice(0,2).map((stat, i) => (
+        <HoverFlipCard 
+          key={i} 
+          className="min-h-[200px]"
+          rune={i === 0 ? "ᛗ" : "ᛃ"}
+          frontContent={
+            <span className="text-zinc-400 font-serif tracking-[0.2em] text-lg uppercase drop-shadow-md">{stat.label}</span>
+          }
+          backContent={
+            <div className="flex flex-col items-center justify-center text-center h-full">
+              <span className="text-xs text-zinc-500 font-mono mb-4 uppercase tracking-widest block">{stat.label}</span>
+              <span className="font-serif text-2xl text-zinc-200 flex items-center justify-center gap-3 italic drop-shadow-md">{stat.icon}{stat.value}</span>
+            </div>
+          }
+        />
+      ))}
+
+      <HoverFlipCard 
+        className="md:col-span-2 min-h-[320px]"
+        rune="ᛉ"
+        frontContent={
+          <div className="flex flex-col items-center gap-6">
+            <SigilAqua size={160} strokeWidth={1} className="text-zinc-300 opacity-70 drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]" />
+            <h2 className="text-xl font-serif text-zinc-500 tracking-[0.4em] uppercase drop-shadow-md">Chapter I : Mind</h2>
+          </div>
+        }
+        backContent={
+          <>
+            <h2 className="text-2xl font-serif mb-8 text-zinc-100 flex items-center gap-4 italic border-b border-zinc-700/50 pb-4 drop-shadow-md"><SigilAqua size={24} /> Chapter I : The Mind</h2>
+            <div className="space-y-6 text-sm w-full max-w-md">
+              {PROFILE.interests.map((item, i) => (
+                <div key={i} className="flex justify-between border-b border-zinc-800/60 pb-4">
+                  <span className="text-zinc-300 font-serif text-base drop-shadow-sm"><ArcaneText>{item.category}</ArcaneText></span>
+                  <span className="text-zinc-400 font-mono italic text-right ml-6 drop-shadow-sm">{item.items}</span>
+                </div>
+              ))}
+            </div>
+          </>
+        }
+      />
+
+      <HoverFlipCard 
+        className="md:col-span-2 min-h-[320px]"
+        rune="ᛈ"
+        frontContent={
+          <div className="flex flex-col items-center gap-6">
+            <SigilFulgur size={160} strokeWidth={1} className="text-zinc-300 opacity-70 drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]" />
+            <h2 className="text-xl font-serif text-zinc-500 tracking-[0.4em] uppercase drop-shadow-md">Chapter II : Power</h2>
+          </div>
+        }
+        backContent={
+          <>
+            <h2 className="text-2xl font-serif mb-8 text-zinc-100 flex items-center gap-4 italic border-b border-zinc-700/50 pb-4 drop-shadow-md"><SigilFulgur size={24} /> Chapter II : The Power</h2>
+            <div className="space-y-6 text-sm w-full max-w-md">
+              {PROFILE.strengths.map((item, i) => (
+                <div key={i} className="pl-6 border-l-[2px] border-zinc-600/50">
+                  <strong className="block text-zinc-200 mb-2 text-lg italic font-serif drop-shadow-sm"><ArcaneText>{item.title}</ArcaneText></strong>
+                  <p className="text-zinc-400 leading-relaxed text-sm font-light drop-shadow-sm">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </>
+        }
+      />
+
+      <HoverFlipCard 
+        className="md:col-span-4 min-h-[350px]"
+        rune="ᚻ"
+        frontContent={
+          <div className="flex flex-col items-center gap-8">
+            <SigilVentus size={200} strokeWidth={1} className="text-zinc-300 opacity-70 drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]" />
+            <h2 className="text-2xl font-serif text-zinc-500 tracking-[0.5em] uppercase drop-shadow-md">Chapter III : Alchemy</h2>
+          </div>
+        }
+        backContent={
+          <>
+            <h2 className="text-2xl font-serif uppercase mb-10 text-zinc-100 tracking-widest flex items-center gap-6 italic drop-shadow-md"><SigilVentus size={28} /> Chapter III : Alchemy <div className="h-px bg-zinc-700/50 flex-1"></div></h2>
+            <div className="grid md:grid-cols-4 gap-12 w-full">
+              {PROFILE.offers.map((offer, i) => (
+                <div key={i}><strong className="block text-zinc-200 font-serif mb-4 text-lg italic drop-shadow-sm"><ArcaneText>{offer.title}</ArcaneText></strong><p className="text-sm text-zinc-400 leading-relaxed font-light drop-shadow-sm">{offer.desc}</p></div>
+              ))}
+            </div>
+          </>
+        }
+      />
+
+      <HoverFlipCard 
+        className="md:col-span-4 min-h-[350px]"
+        rune="†"
+        frontContent={
+          <div className="flex flex-col items-center gap-8">
+            <SigilEye size={180} strokeWidth={1.5} className="text-zinc-300 opacity-70 drop-shadow-[0_0_20px_rgba(255,255,255,0.3)]" />
+            <h2 className="text-3xl font-serif text-zinc-500 tracking-[0.6em] uppercase drop-shadow-md">The Final Truth</h2>
+          </div>
+        }
+        backContent={
+          <div className="flex flex-col items-center justify-center text-center h-full">
+            <div className="flex justify-center mb-8"><SigilEye size={50} className="text-zinc-400" /></div>
+            <p className="text-3xl md:text-4xl font-serif text-zinc-100 mb-12 italic drop-shadow-lg max-w-2xl"><ArcaneText>{`"${PROFILE.vision}"`}</ArcaneText></p>
+            <button className="px-16 py-4 border border-zinc-600/50 text-zinc-200 hover:bg-zinc-100 hover:text-black transition-all duration-500 font-serif italic tracking-[0.3em] text-base shadow-[0_4px_15px_rgba(0,0,0,0.5)] z-50 relative">Observe</button>
+          </div>
+        }
+      />
+      
+    </div>
+  </div>
+);
+
+// === App 主入口 ===
+const App = () => {
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  // 彻底移除之前劫持鼠标滚轮的 JS 阻尼系统，将控制权 100% 交还给原生鼠标
+  useEffect(() => {
+    setIsLoaded(true);
+  }, []);
+
+  return (
+    <div className={`relative text-zinc-200 antialiased transition-opacity duration-2000 ${isLoaded ? 'opacity-100' : 'opacity-0'}`} style={{ fontFamily: '"Playfair Display", serif', cursor: 'none' }}>
+      
+      <CustomCursor />
+      
+      <style>{`
+        /* 全局原生滚动配置 */
+        html, body {
+          margin: 0;
+          padding: 0;
+          overflow-x: hidden;
+          overflow-y: auto;
+          background-color: #000000;
+          /* 全文档深渊渐变：顶部冷灰 -> 中段深渊 -> 底部极黑 */
+          background-image: linear-gradient(180deg, #353540 0%, #08080c 30%, #000000 100%);
+          background-repeat: no-repeat;
+          min-height: 100vh;
+          /* 移除了 scroll-behavior: smooth，确保最纯粹直接的鼠标响应反馈 */
+        }
+        
+        #root {
+          min-height: 100vh;
+          overflow: visible;
+        }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+        
+        /* 强制开启 GPU 硬件加速通道，消除卡顿掉帧 */
+        .hw-accel {
+          transform: translateZ(0);
+          will-change: transform, opacity;
+        }
+
+        .noise-overlay { 
+          position: fixed; inset: 0; pointer-events: none; z-index: 50; 
+          background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"); 
+          opacity: 0.15; mix-blend-mode: overlay; 
+        }
+
+        /* 原生 3D CSS 翻转引擎 */
+        .preserve-3d {
+          transform-style: preserve-3d;
+        }
+        .backface-hidden {
+          backface-visibility: hidden;
+          -webkit-backface-visibility: hidden;
+        }
+
+        /* 黑曜石毛玻璃卡片材质 */
+        .card-surface {
+          background: rgba(18, 18, 22, 0.65);
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 8px;
+          box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.08);
+          transition: border-color 0.3s ease, box-shadow 0.3s ease;
+          will-change: transform, backdrop-filter;
+        }
+        
+        .group:hover .card-surface {
+          border-color: rgba(255, 255, 255, 0.2);
+          box-shadow: 0 25px 50px rgba(0, 0, 0, 0.8), inset 0 1px 2px rgba(255, 255, 255, 0.15);
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
+
+        @media (max-width: 768px) {
+            .custom-cursor { display: none !important; }
+        }
+
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes spin-reverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+        
+        .animate-spin-slow { animation: spin 180s linear infinite; }
+        .animate-spin-reverse { animation: spin-reverse 120s linear infinite; }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(40px) scale(0.95); filter: blur(5px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); } }
+        .animate-fade-in-up { opacity: 0; animation: fadeInUp 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        
+        @keyframes deepFlicker {
+          0%, 100% { opacity: 0.1; transform: scale(0.8); }
+          50% { opacity: 0.9; transform: scale(1.2); }
+        }
+        .animate-deep-flicker { animation: deepFlicker ease-in-out infinite; }
+
+        @keyframes emberRise {
+          0% { transform: translateY(5vh) scale(1); opacity: 0; }
+          10% { opacity: 1; }
+          100% { transform: translateY(-90vh) scale(0.2); opacity: 0; }
+        }
+        .animate-ember-rise { animation: emberRise linear infinite; }
+
+        @keyframes runeJump { 
+          0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5) rotate(0deg); color: #f4f4f5; text-shadow: 0 0 15px rgba(255,255,255,0.8); } 
+          100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.5) rotate(var(--rot)); color: #a1a1aa; text-shadow: 0 0 0px transparent; } 
+        }
+        .animate-rune-jump { animation: runeJump 0.8s cubic-bezier(0.2, 0.9, 0.3, 1) forwards; }
+      `}</style>
+
+      {/* 移除了之前的 JSX 背景层，直接由原生的 body CSS 负责渲染渐变，避免冲突 */}
+      <div className="noise-overlay hw-accel" />
+      
+      {/* 视觉层级 2：顶部宇宙星辰 */}
+      <CosmicStars />
+
+      {/* 视觉层级 3：中央全局巨眼 */}
+      <FixedGlobalEye />
+
+      {/* 视觉层级 4：深渊底部的神圣法阵与余烬 */}
+      <EtherealMagicArray />
+      <EtherealEmbers />
+      
+      {/* 视觉层级 5：内容容器 */}
+      <main className="animate-fade-in-up relative z-10 w-full min-h-screen pb-[60vh] hw-accel">
+        <BentoLayout />
+      </main>
+
+    </div>
+  );
+};
+
+export default App;
